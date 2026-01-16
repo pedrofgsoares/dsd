@@ -1,0 +1,48 @@
+{% extends 'layouts/base.html' %}
+
+{% load static %}
+
+{% block content %}
+<div class="container mt-2">
+    <h1 class="mb-4">{% block title %}Service Distribution - {{ year }}{% endblock %}</h1>
+    {% for semester, occurrences in semester_data.items %}
+    <h2 class="text-primary mt-4">{{ semester }}</h2>
+    
+    {% for occurrence, service_list in occurrences.items %}
+    <div class="card my-3">
+        <div class="card-header bg-secondary text-white">
+            <strong><a class="text-light text-bold" href="{%url 'occurrence' occurrence.course.code occurrence.semester.year.year occurrence.semester.semester %}">{{ occurrence }}</a></strong>
+        </div>
+        <div class="card-body">
+            {% for service in service_list %}
+            <div class="d-flex justify-content-between">
+                <p class="mb-1"> {{service.requested_to}}
+                    <strong>Service Hours:</strong>
+                    T: {{ service.t_hours }} |
+                    P: {{ service.p_hours }} |
+                    O: {{ service.o_hours }}
+                </p>
+                <p> Missing: <span class="badge text-center text-bg-{% if service.missing_hours <= 0.0 %}success{% else %}danger{% endif %}"
+                   >{{ service.missing_hours }}</span>
+                    Given: <span class="badge text-center text-bg-secondary"
+                        >{{ service.given_hours }}</span> </p>
+            </div>
+            
+    
+            {% for assignment in service.assignments %}
+            <div class="mb-2">
+                <div class="d-flex justify-content-between">
+                    <a class="text-decoration-none" href="{% url 'teacher-detail' assignment.teacher.id year.year %}">{{ assignment.teacher }}</a>
+                    <span class="badge text-center text-bg-secondary">{{ assignment.total }}</span>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-muted">No teachers assigned.</p>
+            {% endfor %}
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+    {% endfor %}
+</div>
+{% endblock %}

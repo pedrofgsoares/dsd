@@ -1,0 +1,59 @@
+{% for service_programme in services %}
+{% with service=service_programme.service %}
+<tr>
+    <td><a class="text-primary hover-underline" href="{% url 'department-service-list-redirect' service.requested_to.acronym %}" title="{{service.requested_to.name}}">{{ service.requested_to.acronym }}</a></td>
+    <td> {% if service_programme.programmes.0.acronym %} <a class="text-primary hover-underline" href="{% url 'programme-occurrence-list' service_programme.programmes.0.acronym service.occurrence.semester.year.year %}" title="{{service_programme.programmes.0.name}}">{{ service_programme.programmes.0.acronym }}</a>{%endif%} </td>
+    <td>{{ service.occurrence.subarea.code }}</td>
+    <td><a class="text-primary hover-underline" href="{%url 'course-occurrence-list'  service.occurrence.course.code %}">{{ service.occurrence.course.name }}</a> <span class="sub-info">{{ service.occurrence.course.acronym }}</span><span class="sub-info">{{ service.occurrence.course.code }}</span></td>
+    <td><a class="text-primary hover-underline" href="{% url 'assignment-list' service.id %}" style="white-space: nowrap;">{{ service.occurrence.semester }}</a></td>
+    <td>
+        {% if service.occurrence.observations %}
+        <span data-toggle="tooltip" data-bs-placement="top" title="{{ service.occurrence.observations }}">
+            <i class="fa-solid fa-comment fa-lg text-muted"></i>
+        </span>
+        {% endif %}
+    </td>
+    <td>
+        <form class="d-flex">
+            <input hx-post="{% url 'service-request' service.id %}" hx-target="#t-hours-{{service.id}}" hx-swap="innerHTML"
+                type="number" class="form-control-table form-control-sm" name="t_hours" value="{{ service.t_hours }}"
+                min="{{service.assigned_t_hours}}" step="0.01" style="min-width: 4.5rem;" required>
+        </form>
+    </td>
+    <td>
+        <form class="d-flex">
+            <input hx-post="{% url 'service-request' service.id %}" hx-target="#p-hours-{{service.id}}" hx-swap="innerHTML"
+                type="number" class="form-control-table form-control-sm" name="p_hours" value="{{ service.p_hours }}"
+                min="{{service.assigned_p_hours}}" step="0.01" style="min-width: 4.5rem;" required>
+        </form>
+    </td>
+    <td>
+        <form class="d-flex">
+            <input hx-post="{% url 'service-request' service.id %}" hx-target="#o-hours-{{service.id}}" hx-swap="innerHTML"
+                type="number" class="form-control-table form-control-sm" name="o_hours" value="{{ service.o_hours }}"
+                min="{{service.assigned_o_hours}}" step="0.01" style="min-width: 4.5rem;" required>
+        </form>
+    </td>
+    <td><span
+            class="badge text-center text-bg-{% if service.missing_t_hours == 0.0 %}success{% else %}danger{% endif %}"
+            id="t-hours-{{service.id}}">{{ service.missing_t_hours }}</span></td>
+    <td><span
+            class="badge text-center text-bg-{% if service.missing_p_hours == 0.0 %}success{% else %}danger{% endif %}"
+            id="p-hours-{{service.id}}">{{ service.missing_p_hours }}</span></td>
+    <td><span
+            class="badge text-center text-bg-{% if service.missing_o_hours == 0.0 %}success{% else %}danger{% endif %}"
+            id="o-hours-{{service.id}}">{{ service.missing_o_hours }}</span></td>
+    <td>
+        <div class="text-end">
+            <span data-toggle="tooltip" data-bs-placement="top" title="{% if service.assignments.exists %} This service request has associated assignments, delete them first. {% else %} Delete service request. {% endif %}">
+                <button type="button" class="btn btn-link btn-sm text-danger" hx-confirm="Are you sure you wish to delete?"
+                    hx-delete="{% url 'service-request' service.id %}" hx-target="closest tr" {% if service.assignments.exists %}disabled{% endif %}>
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            </span>
+        </div>
+        
+    </td>
+</tr>
+{% endwith %}
+{% endfor %}

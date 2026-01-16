@@ -1,0 +1,40 @@
+variables:
+  PIP_CACHE_DIR: $CI_PROJECT_DIR/.cache/pip
+  VENV_DIR: .venv
+
+cache:
+  paths:
+    - $PIP_CACHE_DIR
+    - $VENV_DIR
+
+test-job:
+  stage: test
+  image: python:3.10
+  tags: [test]
+  before_script:
+    - pip install poetry
+    - export PATH="/root/.local/bin:$PATH"
+    - poetry config virtualenvs.in-project true
+    - poetry install --no-root
+  script:
+    - poetry run python manage.py makemigrations
+    - poetry run python manage.py migrate
+    - poetry run python manage.py test
+  only:
+    - merge_requests
+    - main
+
+lint-job:
+  stage: test
+  image: python:3.10
+  tags: [lint]
+  before_script:
+    - pip install poetry
+    - export PATH="/root/.local/bin:$PATH"
+    - poetry config virtualenvs.in-project true
+    - poetry install --no-root
+  script:
+    - poetry run ruff check
+  only:
+    - merge_requests
+    - main

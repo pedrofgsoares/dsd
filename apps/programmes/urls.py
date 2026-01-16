@@ -1,0 +1,41 @@
+from django.urls import path
+
+from .views import (
+    CourseListView,
+    CourseView,
+    OccurrenceDepartmentListView,
+    OccurrenceListView,
+    OccurrenceView,
+    ProgrammeListView,
+    ProgrammeOccurrenceListView,
+    ProgrammeView,
+    RedirectToLastDepOccurrenceView,
+    RedirectToLastProgrammeOccurrenceView,
+    RedirectToLastSubareaOccurrenceView,
+    SemesterView,
+    SubareaOccurrenceListView,
+    SubareasView,
+    YearsView,
+    YearView,
+    get_semesters,
+)
+
+urlpatterns = [
+    path("", ProgrammeListView.as_view(), name="programme-list"),
+    path("programme/<uuid:programme>", ProgrammeView.as_view(), name="programme"),
+    path("years", YearsView.as_view(), name="years"),
+    path("subareas", SubareasView.as_view(), name="subareas"),
+    path("subareas/<str:subarea>", RedirectToLastSubareaOccurrenceView.as_view(), name="subarea-occurrence"),
+    path("subareas/<str:subarea>/<int:year>", SubareaOccurrenceListView.as_view(), name="subarea-occurrence-list"),
+    path("years/<uuid:year>", YearView.as_view(), name="years"),
+    path("semester/<uuid:semester>", SemesterView.as_view(), name="semester"),
+    path("courses", CourseListView.as_view(), name="course-list"),
+    path('get-semesters/', get_semesters, name='get-semesters'),
+    path("course/<str:course>", OccurrenceListView.as_view(), name="course-occurrence-list"),
+    path("department/<str:department>/", RedirectToLastDepOccurrenceView.as_view(), name="department-occurrence-list-redirect"),
+    path("department/<str:department>/<int:year>/<str:semester>", OccurrenceDepartmentListView.as_view(), name="department-occurrence-list"),
+    path("course/edit/<str:course>", CourseView.as_view(), name="course"),
+    path("<str:programme>", RedirectToLastProgrammeOccurrenceView.as_view(), name="programme-occurrence"),
+    path("<str:programme>/<int:year>", ProgrammeOccurrenceListView.as_view(), name="programme-occurrence-list"),
+    path("occurrence/<uuid:occurrence>", OccurrenceView.as_view(), name="occurrence"),
+]

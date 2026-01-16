@@ -1,0 +1,42 @@
+[tool.poetry]
+name = "dsd"
+version = "0.1.0"
+description = ""
+authors = ["DEI"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.11"
+django = "^5.1.4"
+django-crispy-forms = "^2.3"
+requests = "^2.32.3"
+python-dotenv = "^1.0.1"
+pyquery = "^2.0.1"
+gunicorn = "^23.0.0"
+
+
+[tool.poetry.group.dev.dependencies]
+ruff = "^0.8.4"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+line-length = 100  # defaults to 88 like black
+target-version = "py39"  # the python version to target, useful when considering code upgrades, defaults to "py310"
+
+lint.select = [
+  "E",   # pycodestyle
+  "F",   # pyflakes
+  "UP",  # pyupgrade,
+  "I",   # isort
+]
+
+lint.ignore = [
+  "E501"
+]
+
+exclude = [
+    "**/migrations/*",
+]

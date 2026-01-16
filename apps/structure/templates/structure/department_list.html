@@ -1,0 +1,118 @@
+{% extends 'external_api/phormiga_list.html' %}
+
+{% load static %}
+
+{% block title %}Departments{% endblock %}
+{% block model %}Department{% endblock %}
+{% block model_modal %}Department{% endblock %}
+
+{% block form %}
+<div id="toFill" class="row g-3 align-items-end">
+  <div class="col-12 col-md-2">
+    <label for="institution" class="form-label">Institution</label>
+    <select id="institution" name="institution" class="form-select" required>
+      {% for institution in institutions %}
+      <option value="{{ institution.id }}">{{ institution.acronym|upper }}</option>
+      {% empty %}
+      <option value="">No Institutions Found...</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-12 col-md-6">
+    <label for="name" class="form-label">Name</label>
+    <input type="text" id="name" name="name" class="form-control" required placeholder="Name">
+  </div>
+  <div class="col-12 col-md-2">
+    <label for="acronym" class="form-label">Acronym</label>
+    <input type="text" id="acronym" name="acronym" class="form-control" required placeholder="Acronym">
+  </div>
+  <div class="col-12 col-md-2">
+    <label for="sigarra" class="form-label">Sigarra</label>
+    <input type="number" id="sigarra" name="sigarra" class="form-control" placeholder="Sigarra">
+  </div>
+</div>
+{% endblock %}
+
+{% block data %}
+  <table class="table table-striped mt-3">
+  <thead>
+    <tr>
+      <th>Sigarra</th>
+      <th>Acronym</th>
+      <th>Name</th>
+      <th>Institution</th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for department in object_list %}
+      <tr>
+        <td>{%if department.sigarra%}{{ department.sigarra }}{%endif%}</td>
+        <td><a class="text-primary hover-underline" href="{% url 'department-occurrence-list-redirect' department.acronym %}">{{ department.acronym }}</a></td>
+        <td class="w-100">{{ department.name }}</td>
+        <td>{{ department.institution.acronym|upper }}</td>
+        <td class="text-end">
+          <span data-toggle="tooltip" data-bs-placement="top" title="{% if department.occurrences.exists or department.teachers.exists %} This department has associated occurrences or teachers, delete them first. {% else %} Delete department. {% endif %}">
+               <button type="button" class="btn btn-link btn-sm text-danger" hx-confirm="Are you sure you wish to delete?"
+                hx-delete="{% url 'department' department.id %}" hx-target="closest tr" {% if department.occurrences.exists or department.teachers.exists %}disabled{% endif %}>
+                <i class="fa-solid fa-trash"></i>
+              </button>
+          </span>
+        </td>
+        <td>
+          <button type="button" class="btn btn-link btn-sm" data-bs-toggle="modal"
+            data-bs-target="#editDepartmentModal-{{ department.id }}">
+            <i class="fa-solid fa-pen"></i>
+          </button>
+          
+          <div class="modal fade" id="editDepartmentModal-{{ department.id }}" tabindex="-1">
+            <div class="modal-dialog">
+              <div class="modal-content">
+                <form method="post" action="{% url 'department' department.id %}">
+                  {% csrf_token %}
+                  <div class="modal-header">
+                    <h5 class="modal-title">Edit Department</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                  </div>
+                  <div class="modal-body">
+                    <div class="mb-3">
+                      <label class="form-label">Name</label>
+                      <input type="text" class="form-control" name="name" value="{{ department.name }}" required>
+                    </div>
+          
+                    <div class="mb-3">
+                      <label class="form-label">Acronym</label>
+                      <input type="text" class="form-control" name="acronym" value="{{ department.acronym }}" required>
+                    </div>
+          
+                    <div class="mb-3">
+                      <label class="form-label">Institution</label>
+                      <select class="form-select" name="institution" required>
+                        {% for institution in institutions %}
+                        <option value="{{ institution.id }}" {% if department.institution.id == institution.id %}selected{% endif %}>
+                          {{ institution.acronym|upper }}
+                        </option>
+                        {% endfor %}
+                      </select>
+                    </div>
+
+                    <div class="mb-3">
+                      <label for="sigarra" class="form-label">Sigarra</label>
+                      <input type="number" id="sigarra" name="sigarra" class="form-control" placeholder="Sigarra" {% if department.sigarra %} value="{{ department.sigarra }}" {% endif %}>
+                    </div>
+                  </div>
+          
+                  <div class="modal-footer">
+                    <button class="btn btn-primary" type="submit">Save changes</button>
+                  </div>
+                </form>
+              </div>
+            </div>  
+          </div>
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+  </table>
+{% endblock %}

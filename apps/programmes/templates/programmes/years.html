@@ -1,0 +1,99 @@
+{% extends 'layouts/base.html' %}
+
+{% load static %}
+
+{% block title %}Years{% endblock %}
+
+{% block content %}
+<div class="container mt-2">
+    <form id="yearForm" method="post" class="row align-items-center">
+        {% csrf_token %}
+            <div class="col-sm-3 my-1">
+                <input class="form-control" type="number" max="9999" placeholder="Year" name="year" min="1000" required>
+            </div>
+            <span class="col-auto" data-toggle="tooltip" data-bs-placement="top" title="Should be the first year. e.g: 2025 for 2025/26">
+                <i class="fa-solid fa-circle-info fa-lg"></i>
+            </span>
+            <div class="col-auto my-1">
+                <button type="submit" class="btn btn-primary">Submit</button>
+            </div>
+            <input type="hidden" name="action" id="action">
+    </form>  
+    <div id="loadingOverlay" style="
+        display: none;
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(255,255,255,0.7);
+        z-index: 9999;
+        text-align: center;">
+        <div style="position: relative; top: 50%;">
+            <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <div>Copying data, please wait...</div>
+        </div>
+    </div>
+    <table class="table table-striped mt-3">
+        {% for year in years %}
+            <thead>
+                <tr>
+                    <th class="row g-2 align-items-center mt-1"><a class="col-auto m-0" href="{% url 'year-view' year.year %}">{{ year }}</a> 
+                        <form class="col-auto row g-2 align-items-center m-0" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" value="{{year.year}}" name="year">
+                        <div class="col-6 m-0">
+                            <input type="text" maxlength="1" class="form-control" name="semester" placeholder="New semester">
+                        </div>
+                        <span class="col-auto" data-toggle="tooltip" data-bs-placement="top" title="Should be one character. e.g: 1 for 1S, A for Annual">
+                            <i class="fa-solid fa-circle-info fa-lg"></i>
+                        </span>
+                        <div class="col-auto m-0">
+                            <button type="submit" class="btn btn-primary">Add</button>
+                        </div>
+                    </form>
+                    </th>
+                    <th class="text-end">
+                        <span data-toggle="tooltip" data-bs-placement="top" title="{% if year.semesters.exists %} This year has associated semesters, delete them first. {% else %} Delete year. {% endif %}">
+                            <button type="button" class="btn btn-link btn-sm text-danger" hx-confirm="Are you sure you wish to delete? It will delete all related data."
+                                hx-delete="{% url 'years' year.id %}" hx-target="closest tr" {% if year.semesters.exists %}disabled{% endif %}>
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </span>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for semester in year.semesters.all %}
+                <tr>
+                    <td>{{semester}}</td>
+                    <td class="text-end">
+                        <span data-toggle="tooltip" data-bs-placement="top" title="{% if semester.occurrences.exists %} This semester has associated occurrences, delete them first. {% else %} Delete semester. {% endif %}">
+                            <button type="button" class="btn btn-link btn-sm text-danger" hx-confirm="Are you sure you wish to delete? It will delete all related data."
+                                hx-delete="{% url 'semester' semester.id %}" hx-target="closest tr" {% if semester.occurrences.exists %}disabled{% endif %}>
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        {% endfor %}
+    </table>
+</div>
+
+<script>
+document.getElementById('yearForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    let copyPrevious = confirm("Do you want to copy from the previous year?\nPress OK for Yes, Cancel for No.");
+    
+    document.getElementById('action').value = copyPrevious ? 'copy' : 'create';
+    if (copyPrevious) {
+        document.getElementById('loadingOverlay').style.display = 'block';
+    }
+
+    this.submit();
+});
+</script>
+{% endblock %}

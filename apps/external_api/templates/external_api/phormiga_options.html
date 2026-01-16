@@ -1,0 +1,10 @@
+  {% if options is not None %}
+  {% for option in options %}
+  <li><a class="dropdown-item" href="#" @click.prevent="selectedId = '{{ option.value }}'; selectedName = '{{ option.name }}'"  @click="open = false">{{ option.name }}</a></li>
+  {% empty %}
+    <li><a class="dropdown-item" href="#">Nothing Found...</a></li>
+  {% endfor %}
+{% else %}
+    <li><a class="dropdown-item" href="#">Try searching...</a></li>
+{% endif %}
+

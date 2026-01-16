@@ -1,0 +1,59 @@
+<nav
+  class="navbar navbar-expand-lg navbar-light {% if DEBUG %}bg-warning{% else %}bg-body-tertiary{% endif %} mb-5 border-bottom shadow-sm">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-bold" href="{% url 'department-list' %}">DSD</a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
+      aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown"
+            aria-expanded="false">
+            Administration
+          </a>
+          <ul class="dropdown-menu" aria-labelledby="adminDropdown">
+            <li><a class="dropdown-item" href="{% url 'institution-list' %}">Institutions</a></li>
+            <li><a class="dropdown-item" href="{% url 'department-list' %}">Departments</a></li>
+            <li><a class="dropdown-item" href="{% url 'programme-list' %}">Programmes</a></li>
+            <li><a class="dropdown-item" href="{% url 'course-list' %}">Courses</a></li>
+            <li><a class="dropdown-item" href="{% url 'subareas' %}">Subareas</a></li>
+            <li><a class="dropdown-item" href="{% url 'years' %}">Years</a></li>
+            <li><a class="dropdown-item" href="{% url 'teacher-list-redirect' %}">Teachers</a></li>
+          </ul>
+        </li>
+
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="serviceDropdown" role="button" data-bs-toggle="dropdown"
+            aria-expanded="false">
+            Service
+          </a>
+          <ul class="dropdown-menu" aria-labelledby="serviceDropdown">
+            {% for year in years %}
+            <li><a class="dropdown-item" href="{% url 'year-view' year.year %}">{{ year }}</a></li>
+            {% endfor %}
+          </ul>
+        </li>
+      </ul>
+
+      <form class="d-flex align-items-center mt-2 mt-lg-0" method="post" action="{% url 'sigarra-mode' %}">
+        {% csrf_token %}
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" id="sigarraModeSwitch" name="sigarraMode"
+            onchange="this.form.submit()" {% if sigarraMode %}checked{% endif %} />
+          <label class="form-check-label ms-2" for="sigarraModeSwitch">
+            via Sigarra
+          </label>
+          <span 
+            data-toggle="tooltip" data-bs-placement="top"
+              title="Enable this to search the Sigarra database. Disable to allow only manual additions.">
+              <i class="fa-solid fa-circle-info text-muted"></i>
+          </span>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</nav>

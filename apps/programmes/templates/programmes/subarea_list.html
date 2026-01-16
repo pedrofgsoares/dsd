@@ -1,0 +1,26 @@
+{% extends 'layouts/base.html' %}
+
+{% load static %}
+
+{% block title %}Subareas{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  <table class="table table-striped mt-3">
+    <thead>
+      <tr>
+        <th>Code</th>
+        <th>Name</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for subarea in object_list %}
+      <tr>
+        <td>{{ subarea.code }}</td>
+        <td><a class="text-primary hover-underline" href="{% url 'subarea-occurrence' subarea.code %}">{{ subarea.name }}</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

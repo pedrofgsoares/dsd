@@ -1,0 +1,246 @@
+{% extends 'external_api/phormiga_list.html' %}
+
+{% load static %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'course-occurrence-list' service_request.occurrence.course.code %}" title="{{service_request.occurrence.course.name}}">{{service_request.occurrence.course.acronym}}</a></li>
+<li class="breadcrumb-item"><a
+        href="{% url 'occurrence' service_request.occurrence.course.code service_request.occurrence.semester.year.year service_request.occurrence.semester.semester%}">
+       Occurrence {{service_request.occurrence.semester}}</a></li>
+<li class="breadcrumb-item active" aria-current="page">Assignments {{ service_request.occurrence}}</li>
+{% endblock %}
+
+{% block title %} {{ service_request.occurrence}} {% endblock %}
+{% block model %}Assignment{% endblock %}
+{% block model_modal %}Assignment{% endblock %}
+
+{% block info %}
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="row align-items-start">
+        <p class="col-10 m-0"><strong>Requested to:</strong> <span title="{{service_request.requested_to.name}}">{{service_request.requested_to.acronym}}</span></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block form %}
+<div class="row g-3 align-items-end" id="toFill">
+    <div class="col-12 col-md-2">
+        <div>
+            <label for="t_hours" class="form-label">Theoretical hours</label>
+            <span data-toggle="tooltip" data-bs-placement="top" title="Includes T and E classes">
+                <i class="fa-solid fa-circle-info fa-lg"></i>
+            </span>
+        </div>
+        <input type="number" id="t_hours" name="t_hours" class="form-control" min="0" step="0.01" placeholder="Hours">
+    </div>
+    <div class="col-12 col-md-2">
+        <div>
+            <label for="p_hours" class="form-label">Practical hours</label>
+            <span data-toggle="tooltip" data-bs-placement="top" title="Includes TP, P and PL classes">
+                <i class="fa-solid fa-circle-info fa-lg"></i>
+            </span>
+        </div>
+        <input type="number" id="p_hours" name="p_hours" class="form-control" min="0" step="0.01" placeholder="Hours">
+    </div>
+    <div class="col-12 col-md-2">
+        <div>
+            <label for="o_hours" class="form-label">OT hours</label>
+            <span data-toggle="tooltip" data-bs-placement="top" title="Includes OT and O classes">
+                <i class="fa-solid fa-circle-info fa-lg"></i>
+            </span>
+        </div>
+        <input type="number" id="o_hours" name="o_hours" class="form-control" min="0" step="0.01" placeholder="Hours">
+    </div>
+    <div class="col-12 col-md-6">
+        <label for="teacher" class="form-label">Teacher</label>
+        <select id="teacher" name="teacher" class="form-select">
+            <option value="" selected disabled> Select a Teacher </option>
+            {% for teacher in teachers %}
+            <option value="{{ teacher.id }}">{{ teacher.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+{% endblock %}
+
+{% block search_label %}teacher{% endblock %}
+{% block data %}
+<table class="table text-center align-middle">
+    <thead>
+        <tr>
+            <th><span data-toggle="tooltip" data-bs-placement="top" title="Type of classes">Type</span></th>
+            <th><span data-toggle="tooltip" data-bs-placement="top" title="Number of desired classes">Classes</span></th>
+            <th><span data-toggle="tooltip" data-bs-placement="top" title="Number of desired hours per class">Hours Per Class</span></th>
+            <th><span data-toggle="tooltip" data-bs-placement="top" title="Number of requested hours">Requested Hours</span></th>
+            <th><span data-toggle="tooltip" data-bs-placement="top" title="Total number of hours assigned">Given Hours</span></th>
+            <th><span data-toggle="tooltip" data-bs-placement="top" title="Total number of hours requested but not assigned">Missing Hours</span></th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+                T
+                <span data-toggle="tooltip" data-bs-placement="top" title="Includes T and E classes">
+                    <i class="fa-solid fa-circle-info text-muted"></i>
+                </span>
+            </td>
+            <td>
+                <form class="d-flex justify-content-center">
+                    <input hx-post="{% url 'service-request' service_request.id %}" type="number"
+                        class="form-control-table form-control-sm text-center" name="t_classes"
+                        value="{{ service_request.t_classes }}" min="0" required>
+                </form>
+            </td>
+            <td>
+                <form class="d-flex justify-content-center">
+                    <input hx-post="{% url 'service-request' service_request.id %}" type="number"
+                        class="form-control-table form-control-sm text-center" name="t_classes_hours"
+                        value="{{ service_request.t_classes_hours }}" min="0" step="0.01" required style="width: 5rem;">
+                </form>
+            </td>
+            <td>
+                <form class="d-flex justify-content-center">
+                    <input hx-post="{% url 'service-request' service_request.id %}" type="number" class="form-control-table form-control-sm"
+                        name="t_hours" value="{{ service_request.t_hours }}" step="0.01" required style="width: 5rem;">
+                </form>
+            </td>
+            <td class="text-success">
+                <span class="badge text-bg-success">{{ service_request.assigned_t_hours }}</span>
+            </td>
+            <td class="text-danger">
+                <span class="badge text-bg-danger">{{ service_request.missing_t_hours }}</span>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                P
+                <span data-toggle="tooltip" data-bs-placement="top" title="Includes TP, P and PL classes">
+                    <i class="fa-solid fa-circle-info text-muted"></i>
+                </span>
+            </td>
+            <td>
+                <form class="d-flex justify-content-center">
+                    <input hx-post="{% url 'service-request' service_request.id %}" type="number"
+                        class="form-control-table form-control-sm text-center" name="p_classes"
+                        value="{{ service_request.p_classes }}" min="0" required>
+                </form>
+            </td>
+            <td>
+                <form class="d-flex justify-content-center">
+                    <input hx-post="{% url 'service-request' service_request.id %}" type="number"
+                        class="form-control-table form-control-sm text-center" name="p_classes_hours"
+                        value="{{ service_request.p_classes_hours }}" min="0" step="0.01" required style="width: 5rem;">
+                </form>
+            </td>
+            <td>
+                <form class="d-flex justify-content-center">
+                    <input hx-post="{% url 'service-request' service_request.id %}" type="number" class="form-control-table form-control-sm" name="p_hours"
+                        value="{{ service_request.p_hours }}" step="0.01" required style="width: 5rem;">
+                </form>
+            </td>
+            <td class="text-success">
+                <span class="badge text-bg-success">{{ service_request.assigned_p_hours }}</span>
+            </td>
+            <td class="text-danger">
+                <span class="badge text-bg-danger">{{ service_request.missing_p_hours }}</span>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                OT
+                <span data-toggle="tooltip" data-bs-placement="top" title="Includes OT and O classes">
+                    <i class="fa-solid fa-circle-info text-muted"></i>
+                </span>
+            </td>
+            <td>
+                <form class="d-flex justify-content-center">
+                    <input hx-post="{% url 'service-request' service_request.id %}" type="number"
+                        class="form-control-table form-control-sm text-center" name="o_classes"
+                        value="{{ service_request.o_classes }}" min="0" required>
+                </form>
+            </td>
+            <td>
+                <form class="d-flex justify-content-center">
+                    <input hx-post="{% url 'service-request' service_request.id %}" type="number"
+                        class="form-control-table form-control-sm text-center" name="o_classes_hours"
+                        value="{{ service_request.o_classes_hours }}" min="0" step="0.01" required style="width: 5rem;">
+                </form>
+            </td>
+            <td>
+                <form class="d-flex justify-content-center">
+                    <input hx-post="{% url 'service-request' service_request.id %}" type="number" class="form-control-table form-control-sm" name="o_hours"
+                        value="{{ service_request.o_hours }}" step="0.01" required style="width: 5rem;">
+                </form>
+            </td>
+            <td class="text-success">
+                <span class="badge text-bg-success">{{ service_request.assigned_o_hours }}</span>
+            </td>
+            <td class="text-danger">
+                <span class="badge text-bg-danger">{{ service_request.missing_o_hours }}</span>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<table class="table table-striped mt-3">
+    <thead>
+    
+        <tr>
+            <th >Sigarra</th>
+            <th >Department</th>
+            <th class="w-75">Teacher</th>
+            <th></th>
+            <th class="text-center">T (hours) </th>
+            <th class="text-center">P (hours)</th>
+            <th class="text-center">OT (hours) </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for assignment in object_list %}
+        <tr>
+            <td>{% if assignment.teacher.sigarra %}{{assignment.teacher.sigarra}}{% endif%}</td>
+            <td><a class="text-primary hover-underline" href="{% url 'department-occurrence-list-redirect' assignment.teacher.department.acronym %}" title="{{assigment.teacher.department.name}}">{{assignment.teacher.department.acronym}}</a></td>
+            <td><a class="text-primary hover-underline" href="{% url 'teacher-detail' assignment.teacher.id assignment.service.occurrence.semester.year.year %}">{{ assignment.teacher }}</a> <span class="sub-info">{{assignment.teacher.category|cut:"Professor"}}</span></td>
+            <td>
+                {% if assignment.teacher.observations %}
+                <span data-toggle="tooltip" data-bs-placement="top" title="{{ assignment.teacher.observations }}">
+                    <i class="fa-solid fa-comment text-muted fa-lg"></i>
+                </span>
+                {% endif %}</td>
+            <td>
+                <form class="d-flex justify-content-center">
+                    <input hx-post="{% url 'assignment' assignment.id %}"
+                        type="number" class="form-control-table form-control-sm" name="t_hours" value="{{ assignment.t_hours }}"
+                        min="0" step="0.01" required>
+                </form>
+            </td>
+            <td>
+                <form class="d-flex justify-content-center">
+                    <input hx-post="{% url 'assignment' assignment.id %}"
+                        type="number" class="form-control-table form-control-sm" name="p_hours" value="{{ assignment.p_hours }}"
+                        min="0" step="0.01" required>
+                </form>
+            </td>
+            <td>
+                <form class="d-flex justify-content-center">
+                    <input hx-post="{% url 'assignment' assignment.id %}" type="number" class="form-control-table form-control-sm"
+                        name="o_hours" value="{{ assignment.o_hours }}" min="0" step="0.01" required>
+                </form>
+            </td>
+            <td class="text-end">
+                <span data-toggle="tooltip" data-bs-placement="top" title="Delete assignment.">
+                    <button type="button" class="btn btn-link btn-sm text-danger" hx-confirm="Are you sure you wish to delete?"
+                        hx-delete="{% url 'assignment' assignment.id %}"
+                        hx-target="closest tr">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </span>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,24 @@
+[
+  {
+    "model": "structure.department",
+    "pk": "45f29e0e-0bb4-4692-baa8-cf52db6e8f21",
+    "fields": {
+      "phormiga_id": "f7771fa8-56c4-4352-8f2d-181b3bb74a57",
+      "name": "Departamento de Engenharia Informática",
+      "acronym": "DEI",
+      "institution": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+      "created": "2024-12-21T10:00:00Z"
+    }
+  },
+  {
+    "model": "structure.department",
+    "pk": "5bc7ca03-c92e-4ef7-a613-3a9b9b65790e",
+    "fields": {
+      "phormiga_id": "b9407736-ab58-434b-80ff-d79aa5a5ecc7",
+      "name": "Departamento de Engenharia Electrotécnica e de Computadores",
+      "acronym": "DEEC",
+      "institution": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+      "created": "2024-12-21T10:00:00Z"
+    }
+  }
+]

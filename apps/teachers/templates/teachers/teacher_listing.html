@@ -1,0 +1,113 @@
+{% for teacher in teachers %}
+<tr>
+    <td>{% if teacher.sigarra %}{{ teacher.sigarra }}{% endif %}</td>
+    <td><a class="text-primary hover-underline" href="{% url 'teacher-detail' teacher.id year %}">{{ teacher.name }}</a></td>
+    <td>{% if teacher.acronym %}{{ teacher.acronym }}{% endif %}</td>
+    <td data-filter-value="{{teacher.department.acronym}}">{% if teacher.department %}<a class="text-primary hover-underline" href="{% url 'department-occurrence-list-redirect' teacher.department.acronym %}" title="{{teacher.department.name}}">{{ teacher.department.acronym }}</a>{% endif %}</td>
+    <td>{% if teacher.category %}{{ teacher.category }}{% endif %}</td>
+    <td class="align-middle text-center"><span class="badge text-center text-bg-{% if teacher.total_countable >= teacher.total_expected%}success 
+                    {% elif teacher.total_countable < teacher.total_expected and teacher.total_countable >= teacher.total_expected|add:'-1' %}warning
+                    {% elif teacher.total_countable < teacher.total_expected|add:'-1'%}danger{% endif %}">
+            {{ teacher.total_countable }}h</span></td>
+    <td>
+        {% if teacher.observations %}
+        <span data-toggle="tooltip" data-bs-placement="top" title="{{ teacher.observations }}">
+            <i class="fa-solid fa-comment fa-lg text-muted"></i>
+        </span>
+        {% endif %}
+    </td>
+    <td class="text-end">
+        <span data-toggle="tooltip" data-bs-placement="top" title="{% if teacher.assignments.exists %} This teacher has associated assignments, delete them first. {% else %} Delete teacher. {% endif %}">
+            <button type="button" class="btn btn-link btn-sm text-danger" hx-confirm="Are you sure you wish to delete? It will delete all related data."
+                hx-delete="{% url 'teacher' teacher.id %}" hx-target="closest tr" {% if teacher.assignments.exists %}disabled{% endif %}>
+                <i class="fa-solid fa-trash"></i>
+            </button>
+        </span>
+    </td>
+    <td>
+        <button type="button" class="btn btn-link btn-sm" data-bs-toggle="modal"
+            data-bs-target="#editTeacherModal-{{ teacher.id }}">
+            <i class="fa-solid fa-pen"></i>
+        </button>
+        
+        <div class="modal fade" id="editTeacherModal-{{ teacher.id }}" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="post" action="{% url 'teacher' teacher.id %}">
+                        {% csrf_token %}
+                        <div class="modal-header">
+                            <h5 class="modal-title">Edit Teacher</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+        
+                        <div class="modal-body row g-3">
+                            <div class="col-12 col-md-12">
+                                <label class="form-label">Name</label>
+                                <input type="text" class="form-control" name="name" value="{{ teacher.name }}" required>
+                            </div>
+        
+                            <div class="col-12 col-md-12">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" name="email" value="{{ teacher.email }}">
+                            </div>
+        
+                            <div class="col-12 col-md-4">
+                                <label class="form-label">Acronym</label>
+                                <input type="text" class="form-control" name="acronym" value="{{ teacher.acronym }}">
+                            </div>
+        
+                            <div class="col-12 col-md-4">
+                                <label class="form-label">Category</label>
+                                <input type="text" class="form-control" name="category" value="{{ teacher.category }}">
+                            </div>
+        
+                            <div class="col-12 col-md-4">
+                                <label class="form-label">Position</label>
+                                <select class="form-select" name="position">
+                                    <option value="" {% if not teacher.position %}selected{% endif %}> None </option>
+                                    {% for key, val in positions %}
+                                    <option value="{{ key }}" {% if teacher.position == val %}selected{% endif %}>{{ val }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+        
+                            <div class="col-12 col-md-6">
+                                <label class="form-label">State</label>
+                                <select class="form-select" name="state">
+                                    <option value="" {% if not teacher.state %}selected{% endif %}> None </option>
+                                    {% for key, val in states %}
+                                    <option value="{{ key }}" {% if teacher.state == val %}selected{% endif %}>{{ val }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label for="sigarra" class="form-label">Sigarra</label>
+                                <input type="number" id="sigarra" name="sigarra" class="form-control" placeholder="Sigarra" {% if teacher.sigarra %} value="{{teacher.sigarra}}" {% endif %}>
+                            </div>
+                            <div class="col-12 col-md-8">
+                                <label class="form-label">Department</label>
+                                <select class="form-select" name="department">
+                                    <option value="" {% if not teacher.department %}selected{% endif %}>None</option>
+                                    {% for department in departments %}
+                                    <option value="{{ department.id }}" {% if teacher.department and teacher.department.id == department.id %}selected{% endif %}>{{ department.name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label for="found_on" class="form-label">Found on</label>
+                                <input type="text" id="found_on" name="found_on" class="form-control" placeholder="Faculty" value="{{teacher.found_on}}">
+                            </div>
+                        </div>
+        
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" type="submit">Save changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </td>
+</tr>
+{% endfor %}

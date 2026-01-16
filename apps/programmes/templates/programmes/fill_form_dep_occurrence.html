@@ -1,0 +1,46 @@
+<div class="col-12 col-md-6">
+<label for="course" class="form-label">Course</label>
+<select id="course" name="course" class="form-select" required @change="phormigaId = ''">
+    <option value=""> None </option>
+    {% for ccourse in courses %}
+    <option value="{{ ccourse.id }}" {% if ccourse == course %}selected{%endif%}>{{ ccourse.code }}</option>
+    {% endfor %}
+</select>
+</div>
+<div class="col-12 col-md-2">
+<label for="subarea" class="form-label">Subarea</label>
+<select id="subarea" name="subarea" class="form-select">
+    <option value=""> None </option>
+    {% for subarea in subareas %}
+    <option value="{{ subarea.id }}" {% if subarea.id == previous_occurrence.subarea.id %}selected{%endif%}>{{ subarea.code }}</option>
+    {% endfor %}
+</select>
+</div>
+<div class="col-12 col-md-4">
+<label for="programmes" class="form-label">Programmes</label>
+<select id="programmes" name="programmes" class="form-select" style="height: 5rem;" multiple>
+    <option value=""> None </option>
+    {% for programme in allProgrammes %}
+    <option value="{{ programme.id }}" {% if programme.acronym in programmes %}selected{% endif %}>{{ programme.acronym }}</option>
+    {% endfor %}
+</select>
+</div>
+<div class="col-12 col-md-2">
+<label for="t_factor" class="form-label">Theorical Factor</label>
+<input id="t_factor" type="number"
+    class="form-control" name="t_factor" step=".01" min="0" required placeholder="Factor" value="1">
+</div>
+<div class="col-12 col-md-2">
+<label for="p_factor" class="form-label">Practical Factor</label>
+<input id="p_factor" type="number" class="form-control" name="p_factor" step=".01" min="0"
+    required placeholder="Factor" value="1">
+</div>
+<div class="col-12 col-md-2">
+<label for="o_factor" class="form-label">OT Factor</label>
+<input id="o_factor" type="number" class="form-control" name="o_factor" step=".01" min="0"
+    required placeholder="Factor" value="1">
+</div>
+<div class="col-12 col-md-6">
+<label for="sigarra" class="form-label">Sigarra</label>
+<input type="text" id="sigarra" name="sigarra" class="form-control" placeholder="Sigarra" value="{{sigarra}}">
+</div>

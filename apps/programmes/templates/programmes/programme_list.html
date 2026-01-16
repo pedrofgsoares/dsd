@@ -1,0 +1,105 @@
+{% extends 'external_api/phormiga_list.html' %}
+
+{% load static %}
+
+{% block title %}Programmes{% endblock %}
+{% block model %}Programme{% endblock %}
+{% block model_modal %}Programme{% endblock %}
+
+{% block form %}
+<div class="row g-3 align-items-end" id="toFill">
+  <div class="col-12 col-md-6">
+    <label for="name" class="form-label">Name</label>
+    <input type="text" id="name" name="name" class="form-control" placeholder="Name" required>
+  </div>
+  <div class="col-12 col-md-2">
+    <label for="acronym" class="form-label">Acronym</label>
+    <input type="text" id="acronym" name="acronym" class="form-control" placeholder="Acronym" required>
+  </div>
+  <div class="col-12 col-md-2">
+      <label for="type" class="form-label">Type</label>
+      <select id="type" name="type" class="form-select">
+          <option value=""> None </option>
+          <option value="Licenciatura">Licenciatura</option>
+          <option value="Mestrado">Mestrado</option>
+          <option value="Doutoramento">Doutoramento</option>
+      </select>
+  </div>
+  <div class="col-12 col-md-2">
+    <label for="sigarra" class="form-label">Sigarra</label>
+    <input type="number" id="sigarra" name="sigarra" class="form-control" placeholder="Sigarra"> 
+  </div>
+</div>
+{% endblock %}
+
+{% block data %}
+  <table class="table table-striped mt-3">
+  <thead>
+    <tr>
+      <th>Sigarra</th>
+      <th>Acronym</th>
+      <th>Name</th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for programme in object_list %}
+      <tr>
+        <td>{% if programme.sigarra %}{{ programme.sigarra }}{% endif %}</td>
+        <td>{{ programme.acronym }}</td>
+        <td class="w-75"><a class="text-primary hover-underline" href="{% url 'programme-occurrence' programme.acronym %}">{{ programme.name }}</a></td>
+        <td class="text-end"> 
+          <span data-toggle="tooltip" data-bs-placement="top" title="{% if programme.programmeoccurrence_set.exists %} This programme has associated occurrences, delete them first. {% else %} Delete programme. {% endif %}">
+            <button type="button" class="btn btn-link btn-sm text-danger" hx-confirm="Are you sure you wish to delete?"
+              hx-delete="{% url 'programme' programme.id %}" hx-target="closest tr"
+              {% if programme.programmeoccurrence_set.exists %}disabled{% endif %}>
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </span>
+        </td>
+        <td>
+          <button type="button" class="btn btn-link btn-sm" data-bs-toggle="modal"
+            data-bs-target="#editProgrammeModal-{{ programme.id }}">
+            <i class="fa-solid fa-pen"></i>
+          </button>
+          
+          <div class="modal fade" id="editProgrammeModal-{{ programme.id }}" tabindex="-1">
+            <div class="modal-dialog">
+              <div class="modal-content">
+                <form method="post" action="{% url 'programme' programme.id %}">
+                  {% csrf_token %}
+                  <div class="modal-header">
+                    <h5 class="modal-title">Edit Programme</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                  </div>
+                  <div class="modal-body">
+                    <div class="mb-3">
+                      <label class="form-label">Name</label>
+                      <input type="text" class="form-control" name="name" value="{{ programme.name }}" required>
+                    </div>
+          
+                    <div class="mb-3">
+                      <label class="form-label">Acronym</label>
+                      <input type="text" class="form-control" name="acronym" value="{{ programme.acronym }}" required>
+                    </div>
+
+                    <div class="mb-3">
+                      <label for="sigarra" class="form-label">Sigarra</label>
+                      <input type="number" id="sigarra" name="sigarra" class="form-control" placeholder="Sigarra" {% if programme.sigarra %} value="{{ programme.sigarra }}" {% endif %}> 
+                    </div>
+                  </div>
+          
+                  <div class="modal-footer">
+                    <button class="btn btn-primary" type="submit">Save changes</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+  </table>
+{% endblock %}

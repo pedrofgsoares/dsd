@@ -1,0 +1,23 @@
+<div class="col-12 col-md-6">
+    <label for="name" class="form-label">Name</label>
+    <input type="text" id="name" name="name" class="form-control" placeholder="Name" value="{{name}}" required @change="phormigaId = ''">
+</div>
+<div class="col-12 col-md-2">
+    <label for="acronym" class="form-label">Acronym</label>
+    <input type="text" id="acronym" name="acronym" class="form-control" placeholder="Acronym" value="{{acronym}}" required @change="phormigaId = ''">
+</div>
+<div class="col-12 col-md-2">
+    <label for="type" class="form-label">Type</label>
+    <select id="type" name="type" class="form-select">
+        <option value=""> None </option>
+        <option value="Licenciatura" {% if type == "Licenciatura" %}selected{% endif %}>Licenciatura</option>
+        <option value="Mestrado" {% if type == "Mestrado" %}selected{% endif %}>Mestrado</option>
+        <option value="Doutoramento" {% if type == "Doutoramento" %}selected{% endif %}>Doutoramento</option>
+    </select>
+</div>
+<div class="col-12 col-md-2">
+    <label for="sigarra" class="form-label">Sigarra</label>
+    <input type="number" id="sigarra" name="sigarra" class="form-control"  placeholder="Sigarra code" value="{{sigarra}}" @change="phormigaId = ''">
+</div>
+
+

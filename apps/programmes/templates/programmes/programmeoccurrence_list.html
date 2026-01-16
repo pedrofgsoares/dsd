@@ -1,0 +1,61 @@
+{% extends 'layouts/base.html' %}
+
+{% load static %}
+
+{% block breadcrumb %}
+    <li class="breadcrumb-item"><a href="{% url 'programme-list' %}">Programmes</a></li>
+    <li class="breadcrumb-item active" aria-current="page" title="{{programme.name}}"> {{programme.acronym}}</li>
+{% endblock %}
+
+{% block title %} {{programme.acronym}} {% endblock %}
+
+{% block content %}
+  <div class="container mt-2">
+    <h1 class="mb-4">{{programme.acronym}}</h1>
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="row align-items-center">
+        <p class="col-10 m-0"><strong>Programme:</strong> {{programme.name}}</p>
+        {% if programme.sigarra %}
+        <a class="col btn btn-outline-primary me-3"
+          href="https://sigarra.up.pt/feup/pt/cur_geral.cur_view?pv_ano_lectivo=&pv_origem=CUR&pv_tipo_cur_sigla={{programme.type|slice:":1"}}&pv_curso_id={{programme.sigarra}}">Sigarra</a>
+        {%endif%}
+      </div>
+    </div>
+  </div>
+    <form class="form-group mt-3" method="get" action="{% url 'programme-occurrence' programme.acronym %}">
+    <label for="year">Select Year:</label>
+    <select class="form-select w-25" name="year" id="year" onchange="this.form.submit()">
+      {% for new_year in years %}
+      <option value="{{ new_year.year}}" {% if new_year.year == year %}selected{% endif %}>{{ new_year }}</option>
+      {% endfor %}
+    </select>
+  </form>
+  <table class="table table-striped mt-3">
+  <thead>
+    <tr>
+      <th>Course</th>
+      <th>Period</th>
+      <th></th>
+      <th>Department</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for object in object_list %}
+      <tr>
+        <td><a class="text-primary hover-underline" href="{% url 'course-occurrence-list' object.occurrence.course.code %}">{{ object.occurrence.course }}</a></td>
+        <td><a class="text-primary hover-underline" href="{%url 'occurrence' object.occurrence.course.code object.occurrence.semester.year.year object.occurrence.semester.semester%}">{{ object.occurrence.semester }}</a></td>
+        <td>
+          {% if object.occurrence.observations %}
+          <span data-toggle="tooltip" data-bs-placement="top" title="{{ object.occurrence.observations }}">
+            <i class="fa-solid fa-comment text-muted fa-lg"></i>
+          </span>
+          {% endif %}
+        </td>
+        <td><a class="text-primary hover-underline" href="{% url 'department-occurrence-list-redirect' object.occurrence.department.acronym %}" title="{{object.occurrence.department.name}}">{{ object.occurrence.department.acronym }}</a></td>
+      </tr>
+    {% endfor %}
+  </tbody>
+  </table>
+  </div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% if options is not None %}
+{% for option in options %}
+<option value="{{ option.id }}">{{ option }}</option>
+{% empty %}
+<option value="">Nothing Found...</option>
+{% endfor %}
+{% else %}
+<option value="">Try searching...</option>
+{% endif %}

@@ -1,0 +1,63 @@
+{% extends 'layouts/base.html' %}
+
+{% load static %}
+
+{% block content %}
+  <div class="container mt-2">
+    <h1 class="mb-4">{% block title %}{% endblock %}</h1>
+    <div>{% block info %}{% endblock %}</div>
+    <div class="d-flex gap-2">
+      <div>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addServiceModal">
+          <i class="fa-solid fa-plus"></i> Add {% block model %}{% endblock %}
+        </button>
+        <div class="modal fade" id="addServiceModal" tabindex="-1">
+          <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title">Add {% block model_modal %}{% endblock %}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body" x-data="{enabled: false, requiredChoice: true, selectedId: '', selectedName: '', phormigaId: '', filledId: '' }">
+                {% if sigarraMode %}
+                <form class="mt-3" id="add-form" method="get">
+                  <div class="dropdown" x-data="{open: false}" @click.away="open = false;">
+                    <input id="search" class="form-control" type="text" name="query" autocomplete="off"
+                      placeholder="Search {% block search_label %}{% endblock %}" hx-get="" hx-trigger="keyup" hx-target="#dropdownMenu"
+                      @focus="open = true" @input="open = true; selectedId = null" x-model="selectedName" required>
+                    <ul class="dropdown-menu w-100 overflow-auto" id="dropdownMenu"
+                      x-bind:style="open ? 'display: block; max-height: 200px;' : 'display: none;'" style="max-height: 200px;">
+                      <li><a class="dropdown-item w-100" href="#">Try searching...</a></li>
+                    </ul>
+                  </div>
+                  <input type="hidden" name="phormiga" :value="selectedId">
+                
+                  <button class="btn btn-primary mt-2" hx-get="" hx-trigger="click" hx-target="#toFill"
+                    hx-include="[name=phormiga]" :disabled="!selectedId" x-on:click="enabled = true; filledId=selectedId; phormigaId=selectedId">Load from Sigarra</button>
+                </form>
+                <hr>
+                {%endif %}
+                <form id="add-form" method="post" x-data="{requiredChoice: true}">
+                  {% csrf_token %}
+                  {% block form %}
+                  {% endblock %}
+                  <input 
+                    type="hidden" 
+                    id="phormiga_id" 
+                    name="phormiga_id" 
+                    x-model="phormigaId">
+                  <button class="btn btn-primary mt-2" type="submit">Add</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>     
+      </div>
+      <div>{% block extra %}{% endblock %}</div>
+    
+    </div>
+  
+  {% block data %}
+  {% endblock %}
+
+{% endblock %}

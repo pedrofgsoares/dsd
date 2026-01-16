@@ -1,0 +1,11 @@
+[
+  {
+    "model": "structure.institution",
+    "pk": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+    "fields": {
+      "acronym": "FEUP",
+      "name": "Faculdade de Engenharia da Universidade do Porto",
+      "created": "2024-12-21T10:00:00Z"
+    }
+  }
+]

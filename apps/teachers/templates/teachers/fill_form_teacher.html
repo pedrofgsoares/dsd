@@ -1,0 +1,61 @@
+<div class="col-12 col-md-2">
+    <label for="department" class="form-label">Department</label>
+    <select id="department" name="department" class="form-select" @change="phormigaId = ''">
+        <option value=""> None </option>
+        {% for cdepartment in departments %}
+        <option value="{{ cdepartment.id }}" {% if department == cdepartment.acronym %}selected{% endif %}>{{ cdepartment.acronym }}</option>
+        {% endfor %}
+    </select>
+</div>
+<div class="col-12 col-md-8">
+    <label for="name" class="form-label">Name</label>
+    <input type="text" id="name" name="name" class="form-control" required placeholder="Name" value="{{name}}" @change="phormigaId = ''">
+</div>
+<div class="col-12 col-md-2">
+    <label for="acronym" class="form-label">Acronym</label>
+    <input type="text" id="acronym" name="acronym" class="form-control" placeholder="Acronym" value="{{acronym}}" @change="phormigaId = ''">
+</div>
+<div class="col-12 col-md-7">
+    <label for="email" class="form-label">Email</label>
+    <input type="text" id="email" name="email" class="form-control" placeholder="Email" value="{{email}}">
+</div>
+<div class="col-12 col-md-5">
+    <label for="category" class="form-label">Category</label>
+    <input type="text" id="category" name="category" list="categories" class="form-control" placeholder="Category" value="{{category}}" @change="phormigaId = ''">
+</div>
+<div class="col-12 col-md-3">
+    <label for="position" class="form-label">Position</label>
+    <select id="position" name="position" class="form-select" @change="phormigaId = ''">
+        <option value=""> None </option>
+        {% for label, value in positions %}
+        <option value="{{ value }}" {% if value == position %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+</div>
+<div class="col-12 col-md-3">
+    <label for="state" class="form-label">State</label>
+    <select id="state" name="state" class="form-select">
+        <option value=""> None </option>
+        {% for label, value in states %}
+        <option value="{{ value }}"  {% if value == state %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+</div>
+<div class="col-12 col-md-3">
+    <label for="sigarra" class="form-label">Sigarra</label>
+    <input type="number" id="sigarra" name="sigarra" class="form-control" placeholder="Sigarra" value="{{sigarra}}" @change="phormigaId = ''">
+</div>
+<div class="col-12 col-md-3">
+    <label for="found_on" class="form-label">Found on</label>
+    <input type="text" id="found_on" name="found_on" class="form-control" placeholder="Faculty" value="{{found_on}}" @change="phormigaId = ''">
+</div>
+<datalist id="categories">
+    <option value="Professor Catedrático">
+    <option value="Professor Catedrático Convidado">
+    <option value="Professor Associado">
+    <option value="Professor Associado Convidado">
+    <option value="Professor Auxiliar">
+    <option value="Professor Auxiliar Convidado">
+    <option value="Assistente Convidado">
+</datalist>
+

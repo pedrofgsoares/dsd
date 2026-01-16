@@ -1,0 +1,74 @@
+[
+    {
+        "model": "programmes.subarea",
+        "pk": "b3e4b49f-c49a-4d91-8a62-e9c1d6040321",
+        "fields": {
+            "name": "Computing Systems and Architectures",
+            "code": "ASC"
+        }
+    },
+    {
+        "model": "programmes.subarea",
+        "pk": "a5e687c7-04b1-44b3-a8b0-f9295b6b8c24",
+        "fields": {
+            "name": "Programming Sciences and Technology",
+            "code": "CTP"
+        }
+    },
+    {
+        "model": "programmes.subarea",
+        "pk": "fae2b424-b54f-4d9d-b9ad-3f2bbd9d460d",
+        "fields": {
+            "name": "Computer Graphics and Interactive Digital Media",
+            "code": "CGMDI"
+        }
+    },
+    {
+        "model": "programmes.subarea",
+        "pk": "842cd17f-12b0-4d67-9c5f-e5b6c4b2413f",
+        "fields": {
+            "name": "Software Engineering",
+            "code": "ES"
+        }
+    },
+    {
+        "model": "programmes.subarea",
+        "pk": "2f6a539b-b5fc-473d-9b58-6cf6a08bb51d",
+        "fields": {
+            "name": "Information Systems",
+            "code": "SI"
+        }
+    },
+    {
+        "model": "programmes.subarea",
+        "pk": "6cc960b0-eed5-44cd-b7f7-6f0a6c78bdf1",
+        "fields": {
+            "name": "Intelligent Systems",
+            "code": "SInt"
+        }
+    },
+    {
+        "model": "programmes.subarea",
+        "pk": "4f08b0bc-24d2-42ac-bfe9-106a98424962",
+        "fields": {
+            "name": "Profissional Competences/Skills",
+            "code": "COMP"
+        }
+    },
+    {
+        "model": "programmes.subarea",
+        "pk": "70f1fa94-fadd-4b6a-81cc-58a2822f9f77",
+        "fields": {
+            "name": "External",
+            "code": "EXTER"
+        }
+    },
+    {
+        "model": "programmes.subarea",
+        "pk": "b1e99816-d370-4a1e-b9f2-5c7fae4ac528",
+        "fields": {
+            "name": "Others",
+            "code": "OTHERS"
+        }
+    }
+]

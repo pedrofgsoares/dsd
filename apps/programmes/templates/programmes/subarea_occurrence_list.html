@@ -1,0 +1,58 @@
+{% extends 'layouts/base.html' %}
+
+{% load static %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'subareas' %}">Subareas</a></li>
+<li class="breadcrumb-item active" aria-current="page">{{subarea.code}}</li>
+{% endblock %}
+
+{% block title %} {{subarea.code}} {% endblock %}
+
+{% block content %}
+<div class="container mt-2">
+  <h1 class="mb-4">{{subarea.name}}</h1>
+  <div class="card mb-3">
+    <div class="card-body">
+        <p class="col-10 m-0"><strong>Code:</strong> {{subarea.code}}</p>
+    </div>
+  </div>
+  <form class="form-group mt-3" method="get" action="{% url 'subarea-occurrence' subarea.code %}">
+    <label for="year">Select Year:</label>
+    <select class="form-select w-25" name="year" id="year" onchange="this.form.submit()">
+      {% for new_year in years %}
+      <option value="{{ new_year.year }}" {% if new_year.year == year %}selected{% endif %}>{{ new_year }}</option>
+      {% endfor %}
+    </select>
+  </form>
+  <table class="table table-striped mt-3">
+    <thead>
+      <tr>
+        <th>Course</th>
+        <th>Period</th>
+        <th></th>
+        <th>Assigned hours</th>
+        <th>Department</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for object in object_list %}
+      <tr>
+        <td><a class="text-primary hover-underline" href="{% url 'course-occurrence-list' object.course.code %}">{{ object.course }}</a>
+        </td>
+        <td><a class="text-primary hover-underline" href="{% url 'occurrence' object.course.code object.semester.year.year object.semester.semester%}">{{ object.semester }}</a></td>
+        <td>
+          {% if object.observations %}
+          <span data-toggle="tooltip" data-bs-placement="top" title="{{ object.observations }}">
+            <i class="fa-solid fa-comment text-muted fa-lg"></i>
+          </span>
+          {% endif %}
+        </td>
+        <td>{{object.assigned_hours}}</td>
+        <td><a class="text-primary hover-underline" href="{% url 'department-occurrence-list-redirect' object.department.acronym %}" title="{{object.department.name}}">{{ object.department.acronym }}</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

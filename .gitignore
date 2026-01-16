@@ -1,0 +1,14 @@
+.env
+
+/static
+/staticroot
+
+db.sqlite3
+db.sqlite3-journal
+db.sqlite3.bak
+
+__pycache__
+.vscode/launch.json
+
+**/**/migrations/__pycache__
+**/**/migrations/0*.py

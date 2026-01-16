@@ -1,0 +1,22 @@
+<div class="col-12 col-md-2">
+    <label for="institution" class="form-label">Institution</label>
+    <select id="institution" name="institution" class="form-select" @change="phormigaId = ''" required>
+        {% for cinstitution in institutions %}
+        <option value="{{ cinstitution.id }}" {% if institution == cinstitution.acronym %}selected{% endif %}>{{ cinstitution.acronym|upper }}</option>
+        {% empty %}
+        <option value="">No Institutions Found...</option>
+        {% endfor %}
+    </select>
+</div>
+<div class="col-12 col-md-6">
+    <label for="name" class="form-label">Name</label>
+    <input type="text" id="name" name="name" class="form-control" value="{{name}}" placeholder="Name" @change="phormigaId = ''" required>
+</div>
+<div class="col-12 col-md-2">
+    <label for="acronym" class="form-label">Acronym</label>
+    <input type="text" id="acronym" name="acronym" class="form-control" value="{{acronym}}" placeholder="Acronym" @change="phormigaId = ''" required>
+</div>
+<div class="col-12 col-md-2">
+    <label for="sigarra" class="form-label">Sigarra</label>
+    <input type="number" id="sigarra" name="sigarra" class="form-control" value="{{sigarra}}" placeholder="Sigarra" @change="phormigaId = ''">
+</div>

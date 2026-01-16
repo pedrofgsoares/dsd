@@ -1,0 +1,201 @@
+{% extends 'external_api/phormiga_list.html' %}
+
+{% load static %}
+{% block breadcrumb %}
+    <li class="breadcrumb-item"><a href="{% url 'course-list' %}">Courses</a></li>
+    <li class="breadcrumb-item active" aria-current="page" title="{{course.name}}"> {{course.acronym}}</li>
+{% endblock %}
+{% block title %} {{course.name}}{% endblock %}
+
+{% block info %}
+<div class="card mb-3">
+  <div class="card-body">
+      <p><strong>Course:</strong> {{course.name}}</p>
+      <p ><strong>Code:</strong> {{course.code}}</p>
+      <p><strong>Acronym:</strong> {{course.acronym}}</p>
+  </div>
+</div>
+{% endblock %}
+{% block model %}Occurrence{% endblock %}
+{% block model_modal %}Occurrence{% endblock %}
+{% block form %}
+<div class="row g-3 align-items-end" id="toFill">
+  <div class="col-12 col-md-2">
+    <label for="year" class="form-label">Year</label>
+    <input list="years" type="number" id="year" name="year" class="form-control" placeholder="Year" required max="9999" min="1000"
+    hx-get="{% url 'get-semesters' %}"
+    hx-trigger="change"
+    hx-target="#semesters"
+    hx-include="#year"
+    hx-swap="outerHTML">
+    <datalist id="years">
+      {% for year in years %}
+      <option value="{{year.year}}">
+      {% endfor %}
+    </datalist>
+  </div>
+  <div class="col-12 col-md-2">
+    <label for="semester" class="form-label">Semester</label>
+    <input list="semesters" type="text" id="semester" name="semester" class="form-control" placeholder="Semester" required>
+    <datalist id="semesters"></datalist>
+  </div>
+  <div class="col-12 col-md-2">
+    <label for="subarea" class="form-label">Subarea</label>
+    <select id="subarea" name="subarea" class="form-select">
+      <option value=""> None </option>
+      {% for subarea in subareas %}
+      <option value="{{ subarea.id }}" {% if subarea.id == previous_occurrence.subarea.id %}selected{%endif%}>{{ subarea.code }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-12 col-md-2">
+    <label for="department" class="form-label">Department</label>
+    <select id="department" name="department" class="form-select" required>
+      <option value=""> None </option>
+      {% for department in departments %}
+      <option value="{{ department.id }}">{{ department.acronym }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-12 col-md-4">
+    <label for="programmes" class="form-label">Programmes</label>
+    <select id="programmes" name="programmes" class="form-select" style="height: 5rem;" multiple>
+      <option value=""> None </option>
+      {% for programme in programmes %}
+      <option value="{{ programme.id }}">{{ programme.acronym }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-12 col-md-2">
+    <label for="t_factor" class="form-label">Theorical Factor</label>
+    <input id="t_factor" type="number"
+      class="form-control" name="t_factor" step=".01" min="0" required placeholder="Factor" value="1">
+  </div>
+  <div class="col-12 col-md-2">
+    <label for="p_factor" class="form-label">Practical Factor</label>
+    <input id="p_factor" type="number" class="form-control" name="p_factor" step=".01" min="0"
+      required placeholder="Factor" value="1">
+  </div>
+  <div class="col-12 col-md-2">
+    <label for="o_factor" class="form-label">OT Factor</label>
+    <input id="o_factor" type="number" class="form-control" name="o_factor" step=".01" min="0"
+      required placeholder="Factor" value="1">
+  </div>
+  <div class="col-12 col-md-6">
+    <label for="sigarra" class="form-label">Sigarra</label>
+    <input type="text" id="sigarra" name="sigarra" class="form-control" placeholder="Sigarra">
+  </div>
+</div>
+{% endblock %}
+{% block data %}
+  <table class="table table-striped mt-3">
+  <thead>
+    <tr>
+      <th>Period</th>
+      <th></th>
+      <th>Subarea</th>
+      <th>Department</th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for occurrence in object_list %}
+      <tr>
+        <td class="w-75"><a class="text-primary hover-underline" href="{%url 'occurrence'  course.code occurrence.semester.year.year occurrence.semester.semester%}">{{ occurrence.semester }}</a></td>
+        <td>
+          {% if occurrence.observations %}
+          <span data-toggle="tooltip" data-bs-placement="top" title="{{ occurrence.observations }}">
+            <i class="fa-solid fa-comment text-muted fa-lg"></i>
+          </span>
+          {% endif %}
+        </td>
+        <td>{{ occurrence.subarea.code }}</td>
+        <td><a class="text-primary hover-underline" href="{% url 'department-occurrence-list-redirect' occurrence.department.acronym %}" title="{{occurrence.department.name}}">{{ occurrence.department.acronym }}</a></td>
+        <td class="text-end">
+          <span data-toggle="tooltip" data-bs-placement="top" title="{% if occurrence.service_requests.exists %} This occurrence has associated service requests, delete them first. {% else %} Delete occurrence. {% endif %}">
+            <button type="button" class="btn btn-link btn-sm text-danger" hx-confirm="Are you sure you wish to delete?"
+              hx-delete="{% url 'occurrence' occurrence.id %}" hx-target="closest tr" 
+              {% if occurrence.service_requests.exists %}disabled{% endif %}>
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </span>
+        </td>
+        <td>
+          <button type="button" class="btn btn-link btn-sm" data-bs-toggle="modal"
+            data-bs-target="#editOccurrenceModal-{{ occurrence.id }}">
+            <i class="fa-solid fa-pen"></i>
+          </button>
+          
+          <div class="modal fade" id="editOccurrenceModal-{{ occurrence.id }}" tabindex="-1">
+            <div class="modal-dialog">
+              <div class="modal-content">
+                <form method="post" action="{% url 'occurrence' occurrence.id %}">
+                  {% csrf_token %}
+                  <div class="modal-header">
+                    <h5 class="modal-title">Edit Occurrence</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                  </div>
+                  <div class="modal-body row g-3 align-items-end">
+                    <div class="mb-3">
+                      <label for="subarea" class="form-label">Subarea</label>
+                      <select id="subarea" name="subarea" class="form-select">
+                        <option value=""> None </option>
+                        {% for subarea in subareas %}
+                        <option value="{{ subarea.id }}" {% if subarea.id == occurrence.subarea.id %}selected{%endif%}>{{ subarea.code }}</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+          
+                    <div class="mb-3">
+                      <label for="department" class="form-label">Department</label>
+                      <select id="department" name="department" class="form-select" required>
+                        <option value=""> None </option>
+                        {% for department in departments %}
+                        <option value="{{ department.id }}" {% if department.id == occurrence.department.id %}selected{%endif%}>{{ department.acronym }}</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                    <div class="mb-3">
+                      <label for="programmes" class="form-label">Programmes</label>
+                      <select id="programmes" name="programmes" class="form-select" style="height: 5rem;" multiple>
+                        <option value=""> None </option>
+                        {% for programme in programmes %}
+                        <option value="{{ programme.id }}" {% if programme in occurrence.selected_programmes %}selected{% endif %}>{{ programme.acronym }}</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                    <div class="col-12 col-md-2">
+                      <label for="t_factor" class="form-label">Theorical Factor</label>
+                      <input id="t_factor" type="number"
+                        class="form-control" name="t_factor" step=".01" min="0" required placeholder="Factor" value="{{occurrence.t_factor}}">
+                    </div>
+                    <div class="col-12 col-md-2">
+                      <label for="p_factor" class="form-label">Practical Factor</label>
+                      <input id="p_factor" type="number" class="form-control" name="p_factor" step=".01" min="0"
+                        required placeholder="Factor" value="{{occurrence.p_factor}}">
+                    </div>
+                    <div class="col-12 col-md-2">
+                      <label for="o_factor" class="form-label">OT Factor</label>
+                      <input id="o_factor" type="number" class="form-control" name="o_factor" step=".01" min="0"
+                        required placeholder="Factor" value="{{occurrence.o_factor}}">
+                    </div>
+                    <div class="col-12 col-md-6">
+                      <label for="sigarra" class="form-label">Sigarra</label>
+                      <input type="text" id="sigarra" name="sigarra" class="form-control" placeholder="Sigarra" {% if occurrence.sigarra %} value="{{occurrence.sigarra}}" {% endif %}>
+                    </div>
+                  </div>
+          
+                  <div class="modal-footer">
+                    <button class="btn btn-primary" type="submit">Save changes</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+  </table>
+{% endblock %}

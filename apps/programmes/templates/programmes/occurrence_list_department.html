@@ -1,0 +1,126 @@
+{% extends 'external_api/phormiga_list.html' %}
+
+{% load static %}
+{% block breadcrumb %}
+    <li class="breadcrumb-item"><a href="{% url 'department-list' %}">Departments</a></li>
+    <li class="breadcrumb-item active" aria-current="page" title="{{department.name}}"> {{department.acronym}}</li>
+{% endblock %}
+{% block title %} {{department.acronym}}{% endblock %}
+
+{% block info %}
+<div class="card mb-3">
+  <div class="card-body">
+    <div class="row align-items-center">
+        <p class="col-10 m-0"><strong>Department:</strong> {{department.name}}</p>
+         <a class="col btn btn-outline-primary me-3"
+          href="{% url 'department-service-list' department.acronym semester.year.year semester.semester %}">Service</a>
+    </div>
+    <p><strong>Institution:</strong> {{department.institution}}</p>
+  </div>
+</div>
+{% endblock %}
+{% block model %}Occurrence{% endblock %}
+{% block model_modal %}Occurrence{% endblock %}
+{% block form %}
+<div class="row g-3 align-items-end" id="toFill">
+  <div class="col-12 col-md-6">
+    <label for="course" class="form-label">Course</label>
+    <select id="course" name="course" class="form-select" required>
+      <option value=""> None </option>
+      {% for course in courses %}
+      <option value="{{ course.id }}">{{ course.code }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-12 col-md-2">
+    <label for="subarea" class="form-label">Subarea</label>
+    <select id="subarea" name="subarea" class="form-select">
+      <option value=""> None </option>
+      {% for subarea in subareas %}
+      <option value="{{ subarea.id }}" {% if subarea.id == previous_occurrence.subarea.id %}selected{%endif%}>{{ subarea.code }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-12 col-md-4">
+    <label for="programmes" class="form-label">Programmes</label>
+    <select id="programmes" name="programmes" class="form-select" style="height: 5rem;" multiple>
+      <option value=""> None </option>
+      {% for programme in programmes %}
+      <option value="{{ programme.id }}">{{ programme.acronym }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-12 col-md-2">
+    <label for="t_factor" class="form-label">Theorical Factor</label>
+    <input id="t_factor" type="number"
+      class="form-control" name="t_factor" step=".01" min="0" required placeholder="Factor" value="1">
+  </div>
+  <div class="col-12 col-md-2">
+    <label for="p_factor" class="form-label">Practical Factor</label>
+    <input id="p_factor" type="number" class="form-control" name="p_factor" step=".01" min="0"
+      required placeholder="Factor" value="1">
+  </div>
+  <div class="col-12 col-md-2">
+    <label for="o_factor" class="form-label">OT Factor</label>
+    <input id="o_factor" type="number" class="form-control" name="o_factor" step=".01" min="0"
+      required placeholder="Factor" value="1">
+  </div>
+  <div class="col-12 col-md-6">
+    <label for="sigarra" class="form-label">Sigarra</label>
+    <input type="text" id="sigarra" name="sigarra" class="form-control" placeholder="Sigarra">
+  </div>
+</div>
+{% endblock %}
+{% block data %}
+<form class="form-group mt-3 d-flex align-items-center" method="get" action="{% url 'department-occurrence-list-redirect' department.acronym %}">
+    <label for="year" class="me-2 mb-0">Select Year:</label>  
+    <select class="form-select w-auto me-4" name="year" id="year" onchange="this.form.submit()">
+        {% for new_year in years %}
+            <option value="{{ new_year.year}}" {% if new_year == semester.year %}selected{% endif %}>{{ new_year }}</option>
+        {% endfor %}
+    </select>
+
+    <label for="semester" class="me-2 mb-0">Select Semester:</label>  
+    <select class="form-select w-auto" name="semester" id="semester" onchange="this.form.submit()">
+        {% for new_semester in semesters %}
+            <option value="{{ new_semester.semester}}" {% if new_semester == semester %}selected{% endif %}>{{ new_semester.semester }}</option>
+        {% endfor %}
+    </select>
+</form>
+  <table class="table table-striped mt-3">
+  <thead>
+    <tr>
+        <th>Course</th>
+      <th>Period</th>
+      <th></th>
+      <th>Subarea</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for occurrence in object_list %}
+      <tr>
+        <td class="w-75"><a class="text-primary hover-underline" href="{% url 'course-occurrence-list' occurrence.course.code %}">{{ occurrence.course }} </a></td>
+        <td><a class="text-primary hover-underline" href="{%url 'occurrence'  occurrence.course.code occurrence.semester.year.year occurrence.semester.semester%}">{{ occurrence.semester }}</a></td>
+        <td>
+          {% if occurrence.observations %}
+          <span data-toggle="tooltip" data-bs-placement="top" title="{{ occurrence.observations }}">
+            <i class="fa-solid fa-comment text-muted fa-lg"></i>
+          </span>
+          {% endif %}
+        </td>
+        <td>{% if occurrence.subarea %}<a class="text-primary hover-underline" href="{% url 'subarea-occurrence-list' occurrence.subarea.code semester.year.year %}">{{ occurrence.subarea.code }}</a>{% endif %}</td>
+        <td class="text-end">
+          <span data-toggle="tooltip" data-bs-placement="top" title="{% if occurrence.service_requests.exists %} This occurrence has associated service requests, delete them first. {% else %} Delete occurrence. {% endif %}">
+            <button type="button" class="btn btn-link btn-sm text-danger" hx-confirm="Are you sure you wish to delete?"
+              hx-delete="{% url 'occurrence' occurrence.id %}" hx-target="closest tr" 
+              {% if occurrence.service_requests.exists %}disabled{% endif %}>
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </span>
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+  </table>
+{% endblock %}
